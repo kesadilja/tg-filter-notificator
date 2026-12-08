@@ -4,9 +4,9 @@ WORKDIR /build
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
 COPY src/ src/
-ARG tdlight-natives-classifier
+ARG TDLIGHT_NATIVES_CLASSIFIER
 RUN --mount=type=cache,id=tg-filter-notificator-maven,target=/root/.m2 \
-    sh ./mvnw -B -DskipTests -Dtdlight-natives-classifier package
+    sh ./mvnw -B -DskipTests "-Dtdlight-natives-classifier=${TDLIGHT_NATIVES_CLASSIFIER:?Set TDLIGHT_NATIVES_CLASSIFIER}" package
 
 FROM eclipse-temurin:25-jre-noble
 RUN apt-get update \
