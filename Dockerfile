@@ -1,13 +1,12 @@
 FROM eclipse-temurin:25-jdk-noble AS build
-ARG TDLIGHT_NATIVES_CLASSIFIER
-ENV TDLIGHT_NATIVES_CLASSIFIER=${TDLIGHT_NATIVES_CLASSIFIER}
 WORKDIR /build
 
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
 COPY src/ src/
+ARG tdlight-natives-classifier
 RUN --mount=type=cache,id=tg-filter-notificator-maven,target=/root/.m2 \
-    sh ./mvnw -B -DskipTests package
+    sh ./mvnw -B -DskipTests -Dtdlight-natives-classifier package
 
 FROM eclipse-temurin:25-jre-noble
 RUN apt-get update \

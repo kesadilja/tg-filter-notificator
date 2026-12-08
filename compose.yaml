@@ -3,7 +3,7 @@ services:
     build:
       context: .
       args:
-        TDLIGHT_NATIVES_CLASSIFIER: ${TDLIGHT_NATIVES_CLASSIFIER:?Set TDLIGHT_NATIVES_CLASSIFIER in .env}
+        tdlight-natives-classifier: ${TDLIGHT_NATIVES_CLASSIFIER:?Set TDLIGHT_NATIVES_CLASSIFIER in .env}
     stop_grace_period: 1m
     environment:
       TELEGRAM_PHONE_NUMBER: ${TELEGRAM_PHONE_NUMBER:?Set TELEGRAM_PHONE_NUMBER in .env}

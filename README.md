@@ -10,22 +10,6 @@ keywords in one rule must match, while any stored rule may accept the message. M
 case. For example, `java;spring;!junior` accepts a message containing both `java` and `spring`
 unless it also contains `junior`.
 
-## Configuration
-
-Set these environment variables before starting the application:
-
-```text
-TELEGRAM_PHONE_NUMBER=...
-TELEGRAM_API_ID=...
-TELEGRAM_API_HASH=...
-TELEGRAM_DATABASE_DIRECTORY=target/tdlib-data
-TDLIGHT_NATIVES_CLASSIFIER=linux_amd64_gnu_ssl3
-DATABASE_URL=jdbc:postgresql://localhost:5432/postgres
-DATABASE_USERNAME=postgres
-DATABASE_PASSWORD=postgres
-DATABASE_SCHEMA=tg_filter_notificator
-DATABASE_TABLE=tracked_chat
-```
 
 The first Telegram login is interactive and requests the authentication code/password from the
 console. Flyway creates the `tg_filter_notificator.tracked_chat` and `tg_filter_notificator.filter_rule` tables
@@ -52,7 +36,6 @@ cp .env .env
 # Edit .env before starting the service.
 docker compose up -d --build
 ```
-
 
 Chats are managed through `TrackedChatServiceImpl` for now. They can also be inserted manually.
 
