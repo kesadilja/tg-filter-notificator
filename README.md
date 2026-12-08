@@ -23,17 +23,15 @@ Run the application with:
 
 ## Docker Compose
 
-Copy `.env.example` to `.env` and set the Telegram credentials, notification channel, and
-connection details for an existing PostgreSQL server. For PostgreSQL on the Docker host,
-use `host.docker.internal` in `DATABASE_URL` and set the actual database port. PostgreSQL
-must accept connections from the container.
-
-Set `TDLIGHT_NATIVES_CLASSIFIER` in `.env` to the classifier for the target
-platform, for example `linux_amd64_gnu_ssl3`.
+Set `TELEGRAM_PHONE_NUMBER`, `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, and
+`NOTIFICATION_CHANNEL_ID` in `.env`. Set `TDLIGHT_NATIVES_CLASSIFIER` to the
+classifier for the target platform, for example `linux_amd64_gnu_ssl3`.
+Compose starts PostgreSQL 16 and waits for it to accept connections before starting
+the application. PostgreSQL stores its data in the `postgres-data` volume.
+Set `DATABASE_USERNAME` and `DATABASE_PASSWORD` in `.env` before the first start
+to override the default credentials (`postgres` for both).
 
 ```shell
-cp .env .env
-# Edit .env before starting the service.
 docker compose up -d --build
 ```
 

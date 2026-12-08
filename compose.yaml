@@ -1,23 +1,40 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: ${DATABASE_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-postgres}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
   app:
     build:
       context: .
       args:
         tdlight-natives-classifier: ${TDLIGHT_NATIVES_CLASSIFIER:?Set TDLIGHT_NATIVES_CLASSIFIER in .env}
     stop_grace_period: 1m
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
       TELEGRAM_PHONE_NUMBER: ${TELEGRAM_PHONE_NUMBER:?Set TELEGRAM_PHONE_NUMBER in .env}
       TELEGRAM_API_ID: ${TELEGRAM_API_ID:?Set TELEGRAM_API_ID in .env}
       TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:?Set TELEGRAM_API_HASH in .env}
       NOTIFICATION_CHANNEL_ID: ${NOTIFICATION_CHANNEL_ID:?Set NOTIFICATION_CHANNEL_ID in .env}
-      DATABASE_URL: ${DATABASE_URL:-jdbc:postgresql://host.docker.internal:5433/postgres}
+      DATABASE_URL: jdbc:postgresql://postgres:5432/postgres
       DATABASE_USERNAME: ${DATABASE_USERNAME:-postgres}
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:-postgres}
       DATABASE_SCHEMA: ${DATABASE_SCHEMA:-tg_filter_notificator}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      TELEGRAM_DATABASE_DIRECTORY: /var/lib/tdlib
     volumes:
       - telegram-session:/var/lib/tdlib
 
 volumes:
+  postgres-data:
   telegram-session:

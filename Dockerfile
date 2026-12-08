@@ -18,6 +18,5 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY --from=build /build/target/tg-filter-notificator-*.jar /app/app.jar
-ENV TELEGRAM_DATABASE_DIRECTORY=/var/lib/tdlib
 USER app
 ENTRYPOINT ["java", "--enable-native-access=ALL-UNNAMED", "-jar", "/app/app.jar"]
