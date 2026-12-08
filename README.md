@@ -50,12 +50,7 @@ docker compose up -d --build
 ```
 
 
-Chats are managed through `TrackedChatServiceImpl` for now. They can also be inserted manually:
-
-```sql
-insert into tg_filter_notificator.tracked_chat (chat_id) values (-1001234567890)
-on conflict (chat_id) do nothing;
-```
+Chats are managed through `TrackedChatServiceImpl` for now. They can also be inserted manually.
 
 A newly inserted chat has a null cursor. On the next initial connection/reconnection, the service
 sets that cursor to the current latest message and begins collecting from that point forward.
