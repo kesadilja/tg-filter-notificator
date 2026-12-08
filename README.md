@@ -19,6 +19,7 @@ TELEGRAM_PHONE_NUMBER=...
 TELEGRAM_API_ID=...
 TELEGRAM_API_HASH=...
 TELEGRAM_DATABASE_DIRECTORY=target/tdlib-data
+TDLIGHT_NATIVES_CLASSIFIER=linux_amd64_gnu_ssl3
 DATABASE_URL=jdbc:postgresql://localhost:5432/postgres
 DATABASE_USERNAME=postgres
 DATABASE_PASSWORD=postgres
@@ -42,6 +43,9 @@ Copy `.env.example` to `.env` and set the Telegram credentials, notification cha
 connection details for an existing PostgreSQL server. For PostgreSQL on the Docker host,
 use `host.docker.internal` in `DATABASE_URL` and set the actual database port. PostgreSQL
 must accept connections from the container.
+
+Set `TDLIGHT_NATIVES_CLASSIFIER` in `.env` to the classifier for the target
+platform, for example `linux_amd64_gnu_ssl3`.
 
 ```shell
 cp .env .env
