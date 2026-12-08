@@ -36,6 +36,20 @@ Run the application with:
 ./mvnw spring-boot:run
 ```
 
+## Docker Compose
+
+Copy `.env.example` to `.env` and set the Telegram credentials, notification channel, and
+connection details for an existing PostgreSQL server. For PostgreSQL on the Docker host,
+use `host.docker.internal` in `DATABASE_URL` and set the actual database port. PostgreSQL
+must accept connections from the container.
+
+```shell
+cp .env .env
+# Edit .env before starting the service.
+docker compose up -d --build
+```
+
+
 Chats are managed through `TrackedChatServiceImpl` for now. They can also be inserted manually:
 
 ```sql
