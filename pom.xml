@@ -78,7 +78,7 @@
         <dependency>
             <groupId>it.tdlight</groupId>
             <artifactId>tdlight-natives</artifactId>
-            <classifier>windows_amd64</classifier>
+            <classifier>${env.TDLIGHT_NATIVES_CLASSIFIER}</classifier>
         </dependency>
 
         <dependency>
