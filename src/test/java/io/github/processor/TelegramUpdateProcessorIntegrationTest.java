@@ -3,6 +3,7 @@ package io.github.processor;
 import io.github.chat.TrackedChat;
 import io.github.chat.TrackedChatService;
 import io.github.config.DatabaseProperties;
+import io.github.config.PostgresTestConfiguration;
 import io.github.filter.FilterRule;
 import io.github.filter.FilterRuleService;
 import io.github.telegram.TelegramClient;
@@ -28,7 +29,7 @@ import static org.mockito.Mockito.when;
 
 @ActiveProfiles("test")
 @SpringBootTest
-@Import({TrackedChatService.class, FilterRuleService.class})
+@Import({TrackedChatService.class, FilterRuleService.class, PostgresTestConfiguration.class})
 @ExtendWith(OutputCaptureExtension.class)
 class TelegramUpdateProcessorIntegrationTest {
     private static final long TRACKED_CHAT_ID = -100123L;

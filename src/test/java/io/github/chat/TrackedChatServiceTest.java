@@ -1,6 +1,8 @@
 package io.github.chat;
 
 import io.github.config.DatabaseProperties;
+import io.github.config.PostgresTestConfiguration;
+import io.github.telegram.TelegramClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,14 +11,16 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 
-@Import(TrackedChatService.class)
+@Import({TrackedChatService.class, PostgresTestConfiguration.class})
 @EnableConfigurationProperties(DatabaseProperties.class)
 @ActiveProfiles("test")
 @SpringBootTest
+@MockitoBean(types = TelegramClient.class)
 class TrackedChatServiceTest {
 
     @Autowired
