@@ -59,7 +59,7 @@ class TelegramUpdateProcessorIntegrationTest {
     @BeforeEach
     void setUp() {
         jdbcClient.sql("truncate table " + databaseProperties.schema() + ".filter_rule restart identity").update();
-        jdbcClient.sql("truncate table " + databaseProperties.schema() + "." + databaseProperties.tableName()).update();
+        jdbcClient.sql("truncate table " + databaseProperties.schema() + ".tracked_chat").update();
         trackedChatService.trackChat(TRACKED_CHAT_ID);
         trackedChatService.initializeCursor(TRACKED_CHAT_ID, 100L);
         filterRuleService.addRule("java;spring;!junior");

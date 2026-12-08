@@ -14,7 +14,7 @@ public class TrackedChatService {
 
   public TrackedChatService(JdbcClient jdbcClient, DatabaseProperties databaseProperties) {
     this.jdbcClient = jdbcClient;
-    trackedChatTable = databaseProperties.schema() + "." + databaseProperties.tableName();
+    trackedChatTable = databaseProperties.schema() + ".tracked_chat";
   }
 
   public boolean trackChat(long chatId) {

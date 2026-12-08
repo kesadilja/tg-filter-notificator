@@ -14,7 +14,6 @@ services:
       DATABASE_USERNAME: ${DATABASE_USERNAME:-postgres}
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:-postgres}
       DATABASE_SCHEMA: ${DATABASE_SCHEMA:-tg_filter_notificator}
-      DATABASE_TABLE: ${DATABASE_TABLE:-tracked_chat}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

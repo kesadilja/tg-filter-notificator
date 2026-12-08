@@ -1,9 +1,10 @@
 database:
   schema: tg_filter_notificator_test
 
+notification-channel-id: 11111111111
+
 telegram:
   phone-number: test
   api-id: 1
   api-hash: test
   database-directory: target/tdlib-data-test
-  notification-channel-id: 11111111111111111

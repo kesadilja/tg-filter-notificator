@@ -1,8 +1,8 @@
 package io.github.notification;
 
-import io.github.config.TelegramProperties;
 import io.github.telegram.TelegramClient;
 import it.tdlight.jni.TdApi;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
@@ -12,12 +12,10 @@ import java.util.Objects;
 @Service
 public class TelegramNotificationService {
     private final TelegramClient telegramClient;
-    private final long notificationChannelId;
+    @Value("${notification-channel-id}") private long notificationChannelId;
 
-    public TelegramNotificationService(TelegramClient telegramClient, TelegramProperties properties) {
+    public TelegramNotificationService(TelegramClient telegramClient) {
         this.telegramClient = Objects.requireNonNull(telegramClient, "telegramClient must not be null");
-        this.notificationChannelId = Objects.requireNonNull(
-                properties.notificationChannelId(), "notificationChannelId must not be null");
     }
 
     /** Reposts the original Telegram message, preserving its source attribution. */

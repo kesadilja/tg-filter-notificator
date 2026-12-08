@@ -34,7 +34,7 @@ class TrackedChatServiceTest {
 
     @BeforeEach
     void setUp() {
-        var sql = String.format("truncate table %s.%s", databaseProperties.schema(), databaseProperties.tableName());
+        var sql = String.format("truncate table %s.tracked_chat", databaseProperties.schema());
         jdbcClient.sql(sql).update();
     }
 
