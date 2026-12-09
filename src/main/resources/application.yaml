@@ -12,6 +12,10 @@ spring:
     placeholders:
       schema: ${database.schema}
 
+logging:
+  level:
+    it.tdlight: 'OFF'
+
 database:
   schema: ${DATABASE_SCHEMA:tg_filter_notificator}
 
