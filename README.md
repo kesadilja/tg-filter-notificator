@@ -35,6 +35,11 @@ to override the default credentials (`postgres` for both).
 docker compose up -d --build
 ```
 
+TDLight reuses the session in the `telegram-session` volume. If the Telegram client
+closes unexpectedly, the application opens a replacement and resumes processing once
+Telegram is authorized and connected. Any verification code or two-step password is
+entered in the attached container console with input hidden.
+
 Chats are managed through `TrackedChatServiceImpl` for now. They can also be inserted manually.
 
 A newly inserted chat has a null cursor. On the next initial connection/reconnection, the service
