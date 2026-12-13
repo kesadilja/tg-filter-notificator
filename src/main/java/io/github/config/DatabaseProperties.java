@@ -10,8 +10,5 @@ import org.springframework.validation.annotation.Validated;
 public record DatabaseProperties(
     @NotBlank
     @Pattern(regexp = "[a-z_][a-z0-9_]*", message = "must be a valid lowercase SQL identifier")
-    String schema,
-    @NotBlank
-    @Pattern(regexp = "[a-z_][a-z0-9_]*", message = "must be a valid lowercase SQL identifier")
-    String tableName) {
+    String schema) {
 }

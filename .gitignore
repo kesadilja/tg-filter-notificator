@@ -1,3 +1,7 @@
 .idea/
 *.iml
 target/
+.env
+.mvn/maven.config
+.env.*
+!.env.example
