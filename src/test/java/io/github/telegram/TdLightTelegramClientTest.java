@@ -4,6 +4,7 @@ import io.github.config.TelegramProperties;
 import io.github.processor.TelegramUpdateListener;
 import it.tdlight.jni.TdApi;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 
 import java.nio.file.Path;
@@ -49,6 +50,29 @@ class TdLightTelegramClientTest {
     }
 
     @Test
+    void readinessMarkerTracksAuthorizedConnectionAndShutdown(@TempDir Path directory) throws Exception {
+        var marker = directory.resolve("telegram-ready");
+        try (var app = start(marker)) {
+            assertThat(marker).doesNotExist();
+            authorization(0, new TdApi.AuthorizationStateReady());
+            assertThat(marker).doesNotExist();
+            connection(0, new TdApi.ConnectionStateReady());
+            assertThat(marker).exists();
+            connection(0, new TdApi.ConnectionStateConnecting());
+            assertThat(marker).doesNotExist();
+            connection(0, new TdApi.ConnectionStateReady());
+            assertThat(marker).exists();
+            authorization(0, new TdApi.AuthorizationStateClosed());
+            assertThat(marker).doesNotExist();
+            runScheduled(5);
+            connection(1, new TdApi.ConnectionStateReady());
+            authorization(1, new TdApi.AuthorizationStateReady());
+            assertThat(marker).exists();
+        }
+        assertThat(marker).doesNotExist();
+    }
+
+    @Test
     void backsOffAfterRepeatedClosureAndCancelsRecoveryOnShutdown() throws Exception {
         Runnable pending;
         try (var app = start()) {
@@ -83,12 +107,16 @@ class TdLightTelegramClientTest {
     private TdLightTelegramClient.Connection createdConnection;
 
     private TdLightTelegramClient start() {
+        return start(null);
+    }
+
+    private TdLightTelegramClient start(Path marker) {
         when(factory.open(any(), any())).thenAnswer(invocation -> {
             clients.add(invocation.getArgument(1));
             createdConnection = mock(TdLightTelegramClient.Connection.class);
             return createdConnection;
         });
-        var app = new TdLightTelegramClient(properties, recovery);
+        var app = new TdLightTelegramClient(properties, recovery, marker);
         app.start(listener, factory);
         return app;
     }

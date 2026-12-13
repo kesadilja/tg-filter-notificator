@@ -15,8 +15,12 @@ import it.tdlight.util.UnsupportedNativeLibraryException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -33,6 +37,7 @@ public final class TdLightTelegramClient implements TelegramClient {
     private static final int MAX_RETRY_SECONDS = 60;
 
     private final TelegramProperties properties;
+    private final Path readinessFile;
     private final ScheduledExecutorService recovery;
     private final ExecutorService terminal = Executors.newSingleThreadExecutor(
             Thread.ofPlatform().daemon().name("telegram-auth-console").factory());
@@ -44,12 +49,19 @@ public final class TdLightTelegramClient implements TelegramClient {
     private int retrySeconds = INITIAL_RETRY_SECONDS;
 
     @Autowired
-    TdLightTelegramClient(TelegramProperties properties) {
+    TdLightTelegramClient(TelegramProperties properties,
+                          @Value("${telegram.readiness-file:}") String readinessFile) {
         this(properties, Executors.newSingleThreadScheduledExecutor(
-                Thread.ofPlatform().daemon().name("telegram-client-recovery").factory()));
+                Thread.ofPlatform().daemon().name("telegram-client-recovery").factory()),
+                readinessFile.isBlank() ? null : Path.of(readinessFile));
     }
 
     TdLightTelegramClient(TelegramProperties properties, ScheduledExecutorService recovery) {
+        this(properties, recovery, null);
+    }
+
+    TdLightTelegramClient(TelegramProperties properties, ScheduledExecutorService recovery, Path readinessFile) {
+        this.readinessFile = readinessFile;
         this.properties = Objects.requireNonNull(properties, "properties must not be null");
         this.recovery = recovery;
     }
@@ -61,6 +73,7 @@ public final class TdLightTelegramClient implements TelegramClient {
     }
 
     synchronized void start(TelegramUpdateListener listener, ConnectionFactory factory) {
+        writeReadiness(false);
         this.listener = listener;
         this.factory = factory;
         try {
@@ -158,9 +171,22 @@ public final class TdLightTelegramClient implements TelegramClient {
         boolean ready = source.authorized && source.networkState instanceof TdApi.ConnectionStateReady;
         if (source.ready == ready) return;
         source.ready = ready;
+        writeReadiness(ready);
         if (ready) retrySeconds = INITIAL_RETRY_SECONDS;
         listener.onConnectionStateChanged(new TdApi.UpdateConnectionState(
                 ready ? source.networkState : new TdApi.ConnectionStateConnecting()));
+    }
+
+    // The optional marker is local to the container (tmpfs in production).
+    // No Telegram credentials or message content are written here.
+    private void writeReadiness(boolean ready) {
+        if (readinessFile == null) return;
+        try {
+            if (ready) Files.writeString(readinessFile, "ready\n");
+            else Files.deleteIfExists(readinessFile);
+        } catch (IOException exception) {
+            log.error("Could not update Telegram readiness marker", exception);
+        }
     }
 
     private void scheduleRecovery() {
@@ -228,6 +254,7 @@ public final class TdLightTelegramClient implements TelegramClient {
         synchronized (this) {
             if (stopping) return;
             stopping = true;
+            writeReadiness(false);
             recovery.shutdownNow();
             terminal.shutdownNow();
             connection = session == null ? null : session.connection;

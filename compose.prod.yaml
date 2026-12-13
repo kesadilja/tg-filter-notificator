@@ -1,0 +1,59 @@
+# Delivered to the instance as compose.yaml. Local compose.yaml remains for development.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: ${DATABASE_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in server .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  app:
+    image: ${APP_IMAGE:?Set APP_IMAGE to the published image digest}
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    stop_grace_period: 1m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      TELEGRAM_PHONE_NUMBER: ${TELEGRAM_PHONE_NUMBER:?Set TELEGRAM_PHONE_NUMBER in server .env}
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID:?Set TELEGRAM_API_ID in server .env}
+      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:?Set TELEGRAM_API_HASH in server .env}
+      NOTIFICATION_CHANNEL_ID: ${NOTIFICATION_CHANNEL_ID:?Set NOTIFICATION_CHANNEL_ID in server .env}
+      DATABASE_URL: jdbc:postgresql://postgres:5432/postgres
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-postgres}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in server .env}
+      DATABASE_SCHEMA: ${DATABASE_SCHEMA:-tg_filter_notificator}
+      TELEGRAM_DATABASE_DIRECTORY: /var/lib/tdlib
+      TELEGRAM_READINESS_FILE: /run/tg-filter/telegram-ready
+    volumes:
+      - telegram-session:/var/lib/tdlib
+    tmpfs:
+      - /run/tg-filter:mode=1777,size=1m
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /run/tg-filter/telegram-ready"]
+      interval: 5s
+      timeout: 3s
+      start_period: 2m
+      retries: 36
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  postgres-data:
+  telegram-session:

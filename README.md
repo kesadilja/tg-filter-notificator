@@ -44,3 +44,8 @@ Chats are managed through `TrackedChatServiceImpl` for now. They can also be ins
 
 A newly inserted chat has a null cursor. On the next initial connection/reconnection, the service
 sets that cursor to the current latest message and begins collecting from that point forward.
+
+## Production CI/CD
+
+See [Lightsail deployment](deploy/README.md) for the GitHub Actions workflow, private GHCR
+image, SSH setup, environment secrets, first Telegram authorization, and rollback.
